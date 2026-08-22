@@ -1,0 +1,35 @@
+nameOverride: ""
+
+replicaCount: 1
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+env: []
+# - name: FOO
+#   value: bar
+
+resources: {}
+# requests:
+#   cpu: 100m
+#   memory: 64Mi
+# limits:
+#   cpu: 200m
+#   memory: 128Mi
+
+livenessProbe: {}
+# httpGet:
+#   path: /healthz
+#   port: http
+
+readinessProbe: {}
+# httpGet:
+#   path: /readyz
+#   port: http
