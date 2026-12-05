@@ -1,0 +1,6 @@
+# Packaged charts and pulled dependencies
+*.tgz
+**/charts/*.tgz
+
+# Personal Claude Code settings
+.claude/settings.local.json
