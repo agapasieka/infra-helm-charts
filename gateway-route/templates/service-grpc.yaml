@@ -5,7 +5,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .name | default $.Values.grpcRoute.backend.name }}
+  name: {{ required "grpcRoute.backend.name is required" $.Values.grpcRoute.backend.name }}  # always the GRPCRoute backend
   namespace: {{ include "gateway-route.namespace" $ }}
 spec:
   type: ClusterIP

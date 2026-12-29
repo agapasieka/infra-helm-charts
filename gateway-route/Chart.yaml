@@ -2,4 +2,4 @@ apiVersion: v2
 name: gateway-route
 description: One host exposed through the lab Gateway - certificate, HTTPRoute, optional GRPCRoute and backend re-encryption
 type: application
-version: 0.1.0
+version: 0.1.1

@@ -7,8 +7,8 @@ renders nothing until you switch parts on:
 |---|---|---|
 | gateway certificate | `certificate.*` | `Certificate` in `gateway.namespace` (ECDSA P-256, from `issuer`), Secret = the listener's `certificateName` |
 | HTTP route | `httpRoute.*` | `HTTPRoute` on listener `sectionName`, one `hostname`, `PathPrefix` → `backend.name:port` |
-| gRPC route | `grpcRoute.*` | `GRPCRoute` on its own listener/host; `grpcRoute.service.*` adds a second Service for the same pods with `appProtocol: http2` |
-| re-encryption | `backendTLS.*` | backend `Certificate` + `BackendTLSPolicy` (validation `hostname`, CA ConfigMap `caConfigMap` key `ca.crt`); targets default to the route backends |
+| gRPC route | `grpcRoute.*` | `GRPCRoute` on its own listener/host; `grpcRoute.service.*` adds a second Service named `grpcRoute.backend.name` for the same pods with `appProtocol: http2` |
+| re-encryption | `backendTLS.*` | backend `Certificate` + `BackendTLSPolicy` (validation `hostname`, CA ConfigMap `caConfigMap` key `ca.crt`); targets default to the route backends; `policy.hostname` must be in `certificate.dnsNames` (checked) |
 
 `namespace` (required when a part is on) is the app's namespace: routes, extra Service, backend Certificate
 and policy go there. The Gateway's listener must allow that namespace and the route kind.
