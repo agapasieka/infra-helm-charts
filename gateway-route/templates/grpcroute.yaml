@@ -1,0 +1,21 @@
+{{- with .Values.grpcRoute }}
+{{- if .enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: {{ required "grpcRoute.name is required" .name }}
+  namespace: {{ include "gateway-route.namespace" $ }}
+spec:
+  parentRefs:
+    {{- include "gateway-route.parentRef" (dict "root" $ "section" .sectionName) | nindent 4 }}
+  hostnames:
+    - {{ required "grpcRoute.hostname is required" .hostname | quote }}
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ required "grpcRoute.backend.name is required" .backend.name }}
+          port: {{ required "grpcRoute.backend.port is required" .backend.port | int }}
+          weight: 1
+{{- end }}
+{{- end }}

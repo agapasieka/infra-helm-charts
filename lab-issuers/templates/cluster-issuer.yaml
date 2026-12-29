@@ -1,0 +1,9 @@
+# CA issuer backed by Secret {{ .Values.caSecretName }} in cert-manager's namespace. The Secret is created
+# outside Git (home-platform-lab `make ca`); the key never lives in a chart or values file.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: {{ required "name is required" .Values.name }}
+spec:
+  ca:
+    secretName: {{ required "caSecretName is required" .Values.caSecretName }}

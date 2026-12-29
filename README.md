@@ -14,3 +14,17 @@ service port, env vars, resources, and probes.
 
 First consumer: [podinfo](https://github.com/stefanprodan/podinfo), used as a placeholder
 test app to validate the GitOps pipeline end-to-end before real services exist.
+
+### `lab-issuers`, `lab-gateway`, `gateway-route` (home lab platform)
+
+Our own platform manifests for the k3d home lab, deployed by the `platform/` Applications in infra-argocd
+(values in infra-argocd `base/<comp>/default.yaml` + `clusters/<cluster>/<comp>/values.yaml`):
+
+- `lab-issuers`: the cert-manager CA `ClusterIssuer` (`lab-ca`).
+- `lab-gateway`: `Gateway lab` (Istio class), its http→https redirect and one scoped HTTPS listener per host.
+- `gateway-route`: one host exposed through that Gateway: certificate, `HTTPRoute`, optional `GRPCRoute`
+  with its own HTTP/2 Service, optional backend re-encryption (`BackendTLSPolicy` + backend certificate).
+  Used for Argo CD; reusable for any app host.
+
+These charts add no Helm labels (`helm.sh/chart`, …): the resources keep exactly the shape they had as plain
+manifests, so Argo CD adopted them in place.

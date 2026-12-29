@@ -1,0 +1,15 @@
+{{- with .Values.certificate }}
+{{- if .enabled }}
+# The gateway's certificate for this host.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ required "certificate.name is required" .name }}
+  namespace: {{ $.Values.gateway.namespace }}
+spec:
+  secretName: {{ .secretName | default .name }}
+  {{- include "gateway-route.certSpec" $ | nindent 2 }}
+  dnsNames:
+    {{- required "certificate.dnsNames is required" .dnsNames | toYaml | nindent 4 }}
+{{- end }}
+{{- end }}

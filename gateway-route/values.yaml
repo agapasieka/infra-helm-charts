@@ -1,0 +1,72 @@
+# Namespace of the exposed app. The routes, the extra gRPC Service, the backend Certificate and the
+# BackendTLSPolicy go here; the gateway Certificate goes in gateway.namespace.
+namespace: ""
+# namespace: argocd
+
+# The Gateway the routes attach to (lab-gateway chart). Its HTTPS listeners must allow this namespace and route kind.
+gateway:
+  name: lab
+  namespace: gateway
+
+# cert-manager issuer for both certificates (lab-issuers chart).
+issuer:
+  kind: ClusterIssuer
+  name: lab-ca
+
+# Every part is off by default, so the chart renders nothing until you switch parts on.
+
+# Certificate the Gateway serves (Secret in gateway.namespace, referenced by the listener's certificateName).
+# One name per host: browsers refuse a *.localhost wildcard.
+certificate:
+  enabled: false
+  name: ""
+  secretName: ""  # empty = name
+  dnsNames: []
+  # - app.localhost
+
+# HTTPRoute for browsers / HTTP APIs.
+httpRoute:
+  enabled: false
+  name: ""
+  sectionName: ""  # the Gateway listener it attaches to
+  hostname: ""
+  pathPrefix: /
+  backend:
+    name: ""   # Service in namespace
+    port: null
+
+# GRPCRoute (its own host: an implementation may reject an HTTPRoute and a GRPCRoute sharing a hostname on one listener).
+grpcRoute:
+  enabled: false
+  name: ""
+  sectionName: ""
+  hostname: ""
+  backend:
+    name: ""
+    port: null
+  # Extra Service for the gRPC backend with appProtocol http2, so the gateway speaks HTTP/2 upstream
+  # while the HTTPRoute's Service stays HTTP/1.1.
+  service:
+    enabled: false
+    name: ""        # empty = grpcRoute.backend.name
+    selector: {}
+    # app.kubernetes.io/name: my-app
+    portName: grpc
+    port: null      # empty = grpcRoute.backend.port
+    targetPort: null
+    appProtocol: http2
+
+# Re-encrypt gateway -> backend: the backend's own Certificate and a BackendTLSPolicy that validates it.
+backendTLS:
+  enabled: false
+  certificate:
+    enabled: true
+    name: ""
+    secretName: ""  # empty = name
+    dnsNames: []
+    # - my-app.localhost
+  policy:
+    name: ""
+    hostname: ""          # SNI + SAN the gateway checks; must be in certificate.dnsNames
+    caConfigMap: lab-ca   # ConfigMap (key ca.crt) in namespace holding the public CA certificate
+    targetServices: []    # empty = httpRoute.backend.name and, when on, grpcRoute.backend.name

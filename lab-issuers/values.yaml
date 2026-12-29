@@ -1,0 +1,6 @@
+# ClusterIssuer name. Certificates reference it in issuerRef.
+name: lab-ca
+
+# Secret holding the CA (tls.crt + tls.key) in cert-manager's namespace. Created outside Git
+# (home-platform-lab `make ca`); never put the key in values.
+caSecretName: lab-ca

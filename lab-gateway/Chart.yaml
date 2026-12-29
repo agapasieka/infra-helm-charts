@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lab-gateway
+description: The lab's Gateway API front door (Istio class), http->https redirect and per-host HTTPS listeners
+type: application
+version: 0.1.0

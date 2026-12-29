@@ -18,6 +18,10 @@ their upstream Helm repos and never copied in here.
 - `microservice/`: one generic chart for stateless services, reused through values
   files (image, replicas, service port, env, resources, probes). Add a parameter to it
   before you consider writing a chart for a single service.
+- `lab-issuers/`, `lab-gateway/`, `gateway-route/`: the home lab's own platform manifests, deployed by
+  infra-argocd `platform/` Applications (values in infra-argocd `base/<comp>/default.yaml` +
+  `clusters/<cluster>/<comp>/values.yaml`). They add no Helm labels on purpose: the resources must keep
+  the shape Argo CD adopted. Every HTTPS listener stays scoped (one namespace, one route kind).
 - Defaults in `values.yaml` must stay safe and render on their own (empty `resources`,
   probes off). Keep the commented examples next to each key.
 
@@ -26,6 +30,7 @@ their upstream Helm repos and never copied in here.
   for new values, major for breaking renames). Bump `appVersion` only when the default app changes.
 - Don't rename or remove values keys without checking who uses them:
   `home-platform-lab/clusters/*/values.yaml`.
+  For the lab charts: `infra-argocd/base/*/default.yaml` and `infra-argocd/clusters/*/*/values.yaml`.
 - Never put secrets in values or templates.
 
 ## Checking changes

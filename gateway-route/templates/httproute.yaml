@@ -1,0 +1,25 @@
+{{- with .Values.httpRoute }}
+{{- if .enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ required "httpRoute.name is required" .name }}
+  namespace: {{ include "gateway-route.namespace" $ }}
+spec:
+  parentRefs:
+    {{- include "gateway-route.parentRef" (dict "root" $ "section" .sectionName) | nindent 4 }}
+  hostnames:
+    - {{ required "httpRoute.hostname is required" .hostname | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .pathPrefix | default "/" }}
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ required "httpRoute.backend.name is required" .backend.name }}
+          port: {{ required "httpRoute.backend.port is required" .backend.port | int }}
+          weight: 1
+{{- end }}
+{{- end }}
