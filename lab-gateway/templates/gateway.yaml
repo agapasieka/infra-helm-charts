@@ -1,7 +1,9 @@
 # The lab's front door. Istio (gatewayClassName: {{ .Values.gateway.className }}) turns this into a Deployment and a
 # LoadBalancer Service named "{{ .Values.gateway.name }}-istio"; k3s ServiceLB binds node port 80, and 443 once an
-# HTTPS listener exists. HTTPS listeners come from .Values.listeners, one per host with its own certificate
-# (browsers refuse a *.localhost wildcard).
+# HTTPS listener exists. The shared http listener only takes HTTPRoutes from the Gateway's own namespace (the
+# redirect), plus http.extraAllowedNamespace if set, so no other namespace can claim a host on :80.
+# HTTPS listeners come from .Values.listeners, one per host with its own certificate (browsers refuse a
+# *.localhost wildcard).
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -15,12 +17,32 @@ spec:
       port: 80
       allowedRoutes:
         namespaces:
-          from: All
+          {{- with .Values.http.extraAllowedNamespace }}
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - {{ $.Values.gateway.namespace }}
+                  - {{ . }}
+          {{- else }}
+          from: Same
+          {{- end }}
+        kinds:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+    {{- $seen := list "http" }}
     {{- range .Values.listeners }}
-    {{- if not (has .kind (list "HTTPRoute" "GRPCRoute")) }}
-    {{- fail (printf "listeners[%s].kind must be HTTPRoute or GRPCRoute" .name) }}
+    {{- $name := required "listeners[].name is required" .name }}
+    {{- if has $name $seen }}
+    {{- fail (printf "listeners[%s]: duplicate listener name (\"http\" is the shared HTTP listener)" $name) }}
     {{- end }}
-    - name: {{ required "listeners[].name is required" .name }}
+    {{- $seen = append $seen $name }}
+    {{- if not (has .kind (list "HTTPRoute" "GRPCRoute")) }}
+    {{- fail (printf "listeners[%s].kind must be HTTPRoute or GRPCRoute" $name) }}
+    {{- end }}
+    - name: {{ $name }}
       protocol: HTTPS
       port: 443
       hostname: {{ required "listeners[].hostname is required" .hostname | quote }}

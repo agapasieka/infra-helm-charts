@@ -4,9 +4,16 @@ gateway:
   # Istio turns the Gateway into a Deployment and a LoadBalancer Service named <name>-istio.
   className: istio
 
-# Shared plain-HTTP listener (port 80, routes from all namespaces) + HTTPRoute that 301s everything to https.
+# Shared plain-HTTP listener (port 80) + HTTPRoute that 301s everything to https.
+# The listener only accepts HTTPRoutes from the Gateway's own namespace (from: Same), where the redirect route lives,
+# so no other namespace can attach a route on :80 for any host (e.g. override the redirect for argocd.localhost).
 http:
   redirectRouteName: http-to-https
+  # Optional: ONE more named namespace whose HTTPRoutes may attach to :80, besides the Gateway's own (namespace
+  # Selector on both names, never All). Only for something that must answer on plain HTTP, e.g. a future ACME
+  # HTTP-01 solver. The lab uses DNS-01 (Task 4E), so leave it empty.
+  extraAllowedNamespace: ""
+  # extraAllowedNamespace: acme-solver
   # Port in the redirect Location: the HOST port that maps to 443, which differs per cluster.
   # Empty = no port in the Location (the client keeps the default 443).
   redirectPort: null

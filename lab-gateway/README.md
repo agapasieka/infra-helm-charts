@@ -8,7 +8,13 @@ http→https redirect `HTTPRoute`, and one HTTPS listener per exposed host. Need
 | `gateway.name` / `.namespace` / `.className` | `lab` / `gateway` / `istio` | the Gateway |
 | `http.redirectRouteName` | `http-to-https` | name of the redirect HTTPRoute |
 | `http.redirectPort` | `null` | port in the 301 Location (the host port mapped to 443); empty = none |
+| `http.extraAllowedNamespace` | `""` | one more namespace whose HTTPRoutes may attach to `:80` (e.g. a future ACME HTTP-01 solver); empty = only the Gateway's own namespace |
 | `listeners[]` | `[]` | HTTPS listeners: `name`, `hostname`, `certificateName` (Secret in the gateway namespace), `allowedNamespace`, `kind` |
+
+The shared `http` listener accepts only `HTTPRoute`s from the Gateway's own namespace (`from: Same`), where the
+redirect lives, so no other namespace can attach a route on `:80` for any host and skip the redirect.
+`http.extraAllowedNamespace` widens it to a namespace Selector on exactly two names, never `All`.
+Listener names must be unique (`http` is taken).
 
 Every HTTPS listener is scoped: routes of exactly one `kind` (`HTTPRoute` or `GRPCRoute`) from exactly one
 namespace. Both are required, so a listener can't be opened to all namespaces by leaving them out.
