@@ -1,0 +1,21 @@
+{{- if and .Values.grpcRoute.enabled .Values.grpcRoute.service.enabled }}
+{{- with .Values.grpcRoute.service }}
+# Second Service for the same pods, only for gRPC. Istio gateways speak HTTP/1.1 upstream unless the Service
+# port says http2 (appProtocol), so the gRPC backend gets its own Service and the HTTP one stays HTTP/1.1.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name | default $.Values.grpcRoute.backend.name }}
+  namespace: {{ include "gateway-route.namespace" $ }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- required "grpcRoute.service.selector is required" .selector | toYaml | nindent 4 }}
+  ports:
+    - name: {{ .portName }}
+      port: {{ .port | default $.Values.grpcRoute.backend.port | int }}
+      protocol: TCP
+      targetPort: {{ required "grpcRoute.service.targetPort is required" .targetPort }}
+      appProtocol: {{ .appProtocol }}
+{{- end }}
+{{- end }}

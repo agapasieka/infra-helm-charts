@@ -1,0 +1,48 @@
+{{- if .Values.backendTLS.enabled }}
+{{- with .Values.backendTLS.certificate }}
+{{- if .enabled }}
+# The backend's own serving certificate (the gateway re-encrypts to it).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ required "backendTLS.certificate.name is required" .name }}
+  namespace: {{ include "gateway-route.namespace" $ }}
+spec:
+  secretName: {{ .secretName | default .name }}
+  {{- include "gateway-route.certSpec" $ | nindent 2 }}
+  dnsNames:
+    {{- required "backendTLS.certificate.dnsNames is required" .dnsNames | toYaml | nindent 4 }}
+---
+{{- end }}
+{{- end }}
+{{- with .Values.backendTLS.policy }}
+{{- $targets := .targetServices }}
+{{- if not $targets }}
+{{- $targets = list $.Values.httpRoute.backend.name }}
+{{- if $.Values.grpcRoute.enabled }}
+{{- $targets = append $targets $.Values.grpcRoute.backend.name }}
+{{- end }}
+{{- $targets = $targets | compact | uniq }}
+{{- end }}
+# Re-encrypt gateway -> backend: validate the backend's certificate against the CA in ConfigMap
+# {{ .caConfigMap }} (key ca.crt) and the name {{ .hostname }}.
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: {{ required "backendTLS.policy.name is required" .name }}
+  namespace: {{ include "gateway-route.namespace" $ }}
+spec:
+  targetRefs:
+    {{- range required "backendTLS.policy.targetServices is empty and no route backend is set" $targets }}
+    - group: ""
+      kind: Service
+      name: {{ . }}
+    {{- end }}
+  validation:
+    hostname: {{ required "backendTLS.policy.hostname is required" .hostname | quote }}
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: {{ required "backendTLS.policy.caConfigMap is required" .caConfigMap }}
+{{- end }}
+{{- end }}

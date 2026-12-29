@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lab-issuers
+description: cert-manager ClusterIssuer backed by the lab CA Secret (CA issuer)
+type: application
+version: 0.1.0

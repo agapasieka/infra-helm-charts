@@ -1,0 +1,22 @@
+gateway:
+  name: lab
+  namespace: gateway
+  # Istio turns the Gateway into a Deployment and a LoadBalancer Service named <name>-istio.
+  className: istio
+
+# Shared plain-HTTP listener (port 80, routes from all namespaces) + HTTPRoute that 301s everything to https.
+http:
+  redirectRouteName: http-to-https
+  # Port in the redirect Location: the HOST port that maps to 443, which differs per cluster.
+  # Empty = no port in the Location (the client keeps the default 443).
+  redirectPort: null
+  # redirectPort: 8080
+
+# One HTTPS listener (port 443, TLS terminated here) per exposed host. Each one only accepts one route kind
+# from one namespace: allowedNamespace and kind are required, there is no "All" on an HTTPS listener.
+listeners: []
+# - name: argocd
+#   hostname: argocd.localhost
+#   certificateName: argocd-gateway-tls  # Secret in the gateway namespace (made by the gateway-route chart)
+#   allowedNamespace: argocd
+#   kind: HTTPRoute                      # or GRPCRoute
