@@ -14,7 +14,6 @@ default, so a 0.1.0 values file (podinfo, `infra-argocd/later/podinfo/`) renders
 | `tmpDir.enabled` (+ `sizeLimit`) | `false` | `emptyDir` mounted at `/tmp`, for images with `readOnlyRootFilesystem: true` |
 | `networkPolicy.enabled` (+ `ingressNamespaces`, default `[gateway]`) | `false` | `NetworkPolicy` on the app's pods, `policyTypes: [Ingress, Egress]`: ingress only on `service.targetPort` from the listed namespaces, no egress (not even DNS) |
 | `httpRoute.enabled` (+ `hostname`, `sectionName`, `pathPrefix` `/`, `gateway` `lab`/`gateway`) | `false` | 0.3.0: `HTTPRoute <fullname>` in the release namespace on the Gateway listener `sectionName`, backend the chart's Service on `service.port` (TLS ends at the gateway) |
-| `httpRoute.certificate.enabled` (+ `name`, `issuer` `ClusterIssuer lab-ca`) | `true` | with `httpRoute.enabled`: cert-manager `Certificate` (and Secret) `<sectionName>-gateway-tls` for `hostname`, in `httpRoute.gateway.namespace`; the listener's `certificateName` must match |
 
 Example (PSA `restricted`, read-only image running as uid 101, reachable only from the gateway):
 
@@ -35,9 +34,8 @@ httpRoute: {enabled: true, hostname: my-app-dev.localhost, sectionName: my-app-d
 ```
 
 The Gateway (`lab-gateway` values in infra-argocd `clusters/<cluster>/gateway/values.yaml`) needs an HTTPS listener
-named `sectionName` for `hostname`, allowing HTTPRoutes from the app's namespace, with
-`certificateName: <sectionName>-gateway-tls`. Argo CD needs the app's namespace and `gateway` as destinations
-(AppProject `apps`). Values files may start with an `argocd:` block (read by the ApplicationSet); the chart ignores it.
+named `sectionName` for `hostname`, allowing HTTPRoutes from the app's namespace, with `certificate: true` so
+the Gateway's chart makes its Certificate. The app renders nothing outside its own namespace. Values files may start with an `argocd:` block (read by the ApplicationSet); the chart ignores it.
 
 Reloader's `annotations` strategy (set on the Reloader install) is expected: the default `env-vars` strategy edits
 the container list, which Argo CD's selfHeal would undo. Never put secrets in `configMap.data`.
