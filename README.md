@@ -13,7 +13,10 @@ values files rather than a bespoke chart per service. Parameterized by image, re
 service port, env vars, resources, and probes.
 
 First consumer: [podinfo](https://github.com/stefanprodan/podinfo), used as a placeholder
-test app to validate the GitOps pipeline end-to-end before real services exist.
+test app to validate the GitOps pipeline end-to-end before real services exist (now parked).
+Live consumer: solar-system (`dev` + `staging` on the `workloads` cluster). 0.2.0 adds optional ConfigMap/envFrom,
+Reloader annotation, security contexts, a `/tmp` emptyDir and a default-deny NetworkPolicy: see
+[microservice/README.md](microservice/README.md).
 
 ### `lab-issuers`, `lab-gateway`, `gateway-route` (home lab platform)
 
