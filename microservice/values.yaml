@@ -77,3 +77,25 @@ networkPolicy:
   enabled: false
   ingressNamespaces:
     - gateway
+
+# Expose the app through the lab Gateway (infra-helm-charts lab-gateway): an HTTPRoute <fullname> in the release
+# namespace on listener sectionName, and (certificate.enabled) the listener's cert-manager Certificate in
+# gateway.namespace. The Gateway needs an HTTPS listener `sectionName` for `hostname` that allows this namespace and
+# names the same certificate (infra-argocd clusters/<cluster>/gateway/values.yaml). TLS ends at the gateway; the
+# route sends plain HTTP to the Service port.
+httpRoute:
+  enabled: false
+  hostname: ""
+  # hostname: my-app-dev.localhost
+  sectionName: ""  # the Gateway listener
+  # sectionName: my-app-dev
+  pathPrefix: /
+  gateway:
+    name: lab
+    namespace: gateway
+  certificate:
+    enabled: true
+    name: ""  # empty = <sectionName>-gateway-tls (Secret of the same name)
+    issuer:
+      kind: ClusterIssuer
+      name: lab-ca
