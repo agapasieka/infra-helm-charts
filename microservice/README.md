@@ -1,8 +1,8 @@
 # microservice
 
 One generic chart for stateless services, reused through values files. Renders a `Deployment` and a `Service`
-(`port` → `targetPort`, named `http`), plus the optional parts below. Every key added in 0.2.0 is off by default,
-so a 0.1.0 values file (podinfo, `home-platform-lab/clusters/dev/values.yaml`) renders byte-for-byte the same.
+(`port` → `targetPort`, named `http`), plus the optional parts below. Every key added in 0.2.0 and 0.3.0 is off by
+default, so a 0.1.0 values file (podinfo, `infra-argocd/later/podinfo/`) renders byte-for-byte the same.
 
 | Values | Default | Renders |
 |---|---|---|
@@ -13,6 +13,7 @@ so a 0.1.0 values file (podinfo, `home-platform-lab/clusters/dev/values.yaml`) r
 | `podSecurityContext`, `securityContext` | `{}` | pod and container `securityContext`, passed through |
 | `tmpDir.enabled` (+ `sizeLimit`) | `false` | `emptyDir` mounted at `/tmp`, for images with `readOnlyRootFilesystem: true` |
 | `networkPolicy.enabled` (+ `ingressNamespaces`, default `[gateway]`) | `false` | `NetworkPolicy` on the app's pods, `policyTypes: [Ingress, Egress]`: ingress only on `service.targetPort` from the listed namespaces, no egress (not even DNS) |
+| `httpRoute.enabled` (+ `hostname`, `sectionName`, `pathPrefix` `/`, `gateway` `lab`/`gateway`) | `false` | 0.3.0: `HTTPRoute <fullname>` in the release namespace on the Gateway listener `sectionName`, backend the chart's Service on `service.port` (TLS ends at the gateway) |
 
 Example (PSA `restricted`, read-only image running as uid 101, reachable only from the gateway):
 
@@ -29,7 +30,12 @@ securityContext:
   capabilities: {drop: [ALL]}
 tmpDir: {enabled: true}
 networkPolicy: {enabled: true}
+httpRoute: {enabled: true, hostname: my-app-dev.localhost, sectionName: my-app-dev}  # listener my-app-dev on Gateway lab
 ```
+
+The Gateway (`lab-gateway` values in infra-argocd `clusters/<cluster>/gateway/values.yaml`) needs an HTTPS listener
+named `sectionName` for `hostname`, allowing HTTPRoutes from the app's namespace, with `certificate: true` so
+the Gateway's chart makes its Certificate. The app renders nothing outside its own namespace. Values files may start with an `argocd:` block (read by the ApplicationSet); the chart ignores it.
 
 Reloader's `annotations` strategy (set on the Reloader install) is expected: the default `env-vars` strategy edits
 the container list, which Argo CD's selfHeal would undo. Never put secrets in `configMap.data`.

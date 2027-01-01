@@ -77,3 +77,18 @@ networkPolicy:
   enabled: false
   ingressNamespaces:
     - gateway
+
+# Expose the app through the lab Gateway (infra-helm-charts lab-gateway): an HTTPRoute <fullname> in the release
+# namespace on listener sectionName, backend this chart's Service on service.port. The Gateway needs an HTTPS
+# listener `sectionName` for `hostname` that allows this namespace; its certificate belongs to the Gateway
+# (lab-gateway listeners[].certificate: true), not to the app. TLS ends at the gateway; plain HTTP to the pod.
+httpRoute:
+  enabled: false
+  hostname: ""
+  # hostname: my-app-dev.localhost
+  sectionName: ""  # the Gateway listener
+  # sectionName: my-app-dev
+  pathPrefix: /
+  gateway:
+    name: lab
+    namespace: gateway

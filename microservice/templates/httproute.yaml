@@ -1,0 +1,32 @@
+{{- with .Values.httpRoute }}
+{{- if .enabled }}
+# Route from the lab Gateway's listener to this app's Service (plain HTTP; TLS ends at the gateway).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "microservice.fullname" $ }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "microservice.labels" $ | nindent 4 }}
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io  # API-server defaults written out so the diff stays clean
+      kind: Gateway
+      name: {{ required "httpRoute.gateway.name is required" .gateway.name }}
+      namespace: {{ required "httpRoute.gateway.namespace is required" .gateway.namespace }}
+      sectionName: {{ required "httpRoute.sectionName is required" .sectionName }}
+  hostnames:
+    - {{ required "httpRoute.hostname is required" .hostname | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .pathPrefix | default "/" }}
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ include "microservice.fullname" $ }}
+          port: {{ $.Values.service.port }}
+          weight: 1
+{{- end }}
+{{- end }}

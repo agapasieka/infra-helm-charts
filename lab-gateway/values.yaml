@@ -27,3 +27,12 @@ listeners: []
 #   certificateName: argocd-gateway-tls  # Secret in the gateway namespace (made by the gateway-route chart)
 #   allowedNamespace: argocd
 #   kind: HTTPRoute                      # or GRPCRoute
+#   certificate: false                   # true = this chart renders the Certificate (see certificateIssuer)
+
+# Issuer for the listener Certificates this chart renders (listeners[] with certificate: true): a cert-manager
+# Certificate in gateway.namespace, secretName = certificateName, dnsNames = [hostname]. Used for app hosts, so the
+# apps' AppProject never needs the gateway namespace. Listeners without it get their Secret from elsewhere
+# (Argo CD's from the gateway-route chart).
+certificateIssuer:
+  kind: ClusterIssuer
+  name: lab-ca
