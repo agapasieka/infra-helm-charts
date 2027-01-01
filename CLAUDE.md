@@ -37,6 +37,10 @@ rejects the `argocd:` key): then it is wrapped here as a chart with the upstream
   shape Argo CD adopted in place when they moved here from plain manifests (same UIDs). Every listener
   stays scoped: HTTPS to one namespace and one route kind, the shared `http` listener to HTTPRoutes from
   the Gateway's own namespace.
+- `cert-manager/`: wrapper around upstream jetstack cert-manager (dependency pinned in `Chart.yaml`, vendored in
+  `charts/` with `Chart.lock` so Argo CD needs no extra Helm repo; `.gitignore` allows only that `.tgz`). Values go
+  under `cert-manager:`. It must render exactly the upstream manifests: diff the render when you bump it.
+  Deployed on both clusters by the platform ApplicationSet (`base/cert-manager/default.yaml`).
 - Defaults in `values.yaml` must stay safe and render on their own (empty `resources`,
   probes off). Keep the commented examples next to each key.
 

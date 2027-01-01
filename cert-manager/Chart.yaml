@@ -1,0 +1,10 @@
+apiVersion: v2
+name: cert-manager
+description: Wrapper around the upstream jetstack cert-manager chart (same version, same manifests) for the lab's base/ + clusters/ layout
+type: application
+version: 0.1.0
+appVersion: "v1.22.0"
+dependencies:
+  - name: cert-manager
+    version: v1.22.0
+    repository: https://charts.jetstack.io

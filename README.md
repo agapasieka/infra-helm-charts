@@ -2,7 +2,8 @@
 
 Helm chart sources referenced by ArgoCD `Application`s defined in
 [infra-argocd](https://github.com/agapasieka/infra-argocd). Chart-source repo only — third-party
-charts (e.g. HashiCorp Vault) are referenced directly from their own Helm repos, not vendored here.
+charts (e.g. HashiCorp Vault) are referenced directly from their own Helm repos, not vendored here, unless one
+needs changing: then it is wrapped here with the upstream chart as a vendored dependency (`cert-manager`).
 
 ## Charts
 
@@ -18,6 +19,12 @@ Live consumer: solar-system (`dev` + `staging` on the `workloads` cluster). 0.2.
 Reloader annotation, security contexts, a `/tmp` emptyDir and a default-deny NetworkPolicy; 0.3.0 adds `httpRoute`
 (the HTTPRoute; its listener certificate comes from `lab-gateway`), so an app needs one chart and one values file per env: see
 [microservice/README.md](microservice/README.md).
+
+### `cert-manager` (wrapper)
+
+Upstream jetstack cert-manager v1.22.0 as a vendored dependency, same manifests. Wrapped because upstream's strict
+values schema rejects the `argocd:` block that starts the lab's values files: see
+[cert-manager/README.md](cert-manager/README.md).
 
 ### `lab-issuers`, `lab-gateway`, `gateway-route` (home lab platform)
 

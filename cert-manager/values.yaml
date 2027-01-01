@@ -1,0 +1,8 @@
+# Wrapper chart: every setting of the upstream chart goes under the `cert-manager:` key (the dependency's name).
+# Why wrap: upstream's values.schema.json rejects unknown top-level keys, and infra-argocd's values files start with an
+# `argocd:` block that the ApplicationSet reads. In this parent chart `argocd:` is an ignored top-level key, while
+# upstream's schema still checks everything under `cert-manager:`.
+# The dependency is vendored in charts/ (with Chart.lock), so Argo CD renders it without adding the jetstack Helm repo.
+# Upgrade: bump dependencies[0].version in Chart.yaml, run `helm dependency update cert-manager`, commit the new .tgz
+# and Chart.lock, bump this chart's version.
+cert-manager: {}

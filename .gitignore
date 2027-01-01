@@ -4,3 +4,5 @@
 
 # Personal Claude Code settings
 .claude/settings.local.json
+# Vendored dependencies of wrapper charts (rendered by Argo CD without extra Helm repos)
+!cert-manager/charts/*.tgz
