@@ -39,9 +39,9 @@ their upstream Helm repos and never copied in here.
   for new values, major for breaking renames). Bump `appVersion` only when the default app changes.
 - Don't rename or remove values keys without checking who uses them:
   `home-platform-lab/clusters/*/values.yaml` and `home-platform-lab/apps/*/*.yaml`.
+  For the lab charts: `infra-argocd/base/*/default.yaml` and `infra-argocd/clusters/*/*/values.yaml`.
 - `microservice/`: new keys default off, so podinfo's values render unchanged (diff the render against the
   previous version).
-  For the lab charts: `infra-argocd/base/*/default.yaml` and `infra-argocd/clusters/*/*/values.yaml`.
 - Never put secrets in values or templates.
 
 ## Checking changes
