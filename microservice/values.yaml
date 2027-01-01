@@ -33,3 +33,47 @@ readinessProbe: {}
 # httpGet:
 #   path: /readyz
 #   port: http
+
+# Everything below is off by default, so a values file that doesn't set it renders exactly as in 0.1.0.
+
+# Full resource name (Deployment, Service, ConfigMap prefix, NetworkPolicy). Empty = <release>-<name>.
+fullnameOverride: ""
+# fullnameOverride: my-app
+
+# Plain (non-secret) settings as a ConfigMap <fullname>-config, loaded into the container with envFrom.
+# Empty = no ConfigMap and no envFrom. Values are rendered as strings. Never put secrets here.
+configMap:
+  data: {}
+  # ENVIRONMENT: dev
+  # PLANET_COLOR: "#ff8c42"
+
+# Adds reloader.stakater.com/auto: "true" to the Deployment, so Stakater Reloader rolls the pods when the
+# ConfigMap changes (Reloader must run on the cluster). There is deliberately no checksum/ annotation.
+reloader:
+  enabled: false
+
+# Pod-level and container-level securityContext, passed through as is.
+podSecurityContext: {}
+# runAsNonRoot: true
+# runAsUser: 101
+# seccompProfile:
+#   type: RuntimeDefault
+
+securityContext: {}
+# allowPrivilegeEscalation: false
+# readOnlyRootFilesystem: true
+# capabilities:
+#   drop: [ALL]
+
+# emptyDir mounted at /tmp, for images that run with readOnlyRootFilesystem.
+tmpDir:
+  enabled: false
+  sizeLimit: ""
+  # sizeLimit: 16Mi
+
+# NetworkPolicy on this app's pods (policyTypes Ingress + Egress): ingress only on service.targetPort from the
+# namespaces below, no egress at all (not even DNS). Needs a CNI/policy controller that enforces it (k3s does).
+networkPolicy:
+  enabled: false
+  ingressNamespaces:
+    - gateway

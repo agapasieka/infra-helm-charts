@@ -1,0 +1,14 @@
+{{- with .Values.configMap.data }}
+# Plain settings for the app, loaded into the container as env vars (envFrom). With reloader.enabled, a change
+# here restarts the pods (Reloader), so no checksum annotation is needed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "microservice.fullname" $ }}-config
+  labels:
+    {{- include "microservice.labels" $ | nindent 4 }}
+data:
+  {{- range $k, $v := . }}
+  {{ $k }}: {{ $v | toString | quote }}
+  {{- end }}
+{{- end }}
