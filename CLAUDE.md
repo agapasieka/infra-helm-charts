@@ -7,10 +7,10 @@ their upstream Helm repos and never copied in here, unless one needs changing (o
 rejects the `argocd:` key): then it is wrapped here as a chart with the upstream chart as a dependency.
 
 ## Merging to master = deploying
-- `lab-issuers/`, `lab-gateway/` and `gateway-route/` are deployed by the Applications that infra-argocd's
+- `cert-manager/`, `lab-issuers/`, `lab-gateway/` and `gateway-route/` are deployed by the Applications that infra-argocd's
   `appsets/platform.yaml` generates (chart reference in `base/<comp>/default.yaml`), which track this repo at
   `targetRevision: master` with automatic sync, prune and self-heal.
-  **A merged change to one of them goes live on both k3d clusters right away**: Gateway `lab` and the
+  **A merged change to one of them goes live on both k3d clusters right away**: cert-manager itself, Gateway `lab` and the
   `lab-ca` ClusterIssuer on `k3d-mgmt` and `k3d-workloads`, Argo CD's certificates and routes on `k3d-mgmt`, and the
   app hosts' listener certificates on `k3d-workloads` (`lab-gateway` `listeners[].certificate`).
   A broken render puts those Applications into a sync error, so check the render before merging.
