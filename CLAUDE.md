@@ -6,11 +6,17 @@ charts we write ourselves. Third-party charts (Falco, Vault, …) are referenced
 their upstream Helm repos and never copied in here.
 
 ## Merging to master = deploying
-- `infra-argocd/apps/podinfo` tracks this repo at `targetRevision: HEAD` with automatic
-  sync, prune and self-heal. **A merged change to `microservice/` goes straight to
-  `kind-dev`.** Every change goes through a branch + PR. Never push to master.
-- Per-environment values are **not** here. They live in `home-platform-lab`
-  (`clusters/<env>/values.yaml`) and are pulled in through `$values`.
+- `lab-issuers/`, `lab-gateway/` and `gateway-route/` are deployed by the infra-argocd `platform/`
+  Applications, which track this repo at `targetRevision: master` with automatic sync, prune and self-heal.
+  **A merged change to one of them goes live on both k3d clusters right away**: Gateway `lab` and the
+  `lab-ca` ClusterIssuer on `k3d-mgmt` and `k3d-workloads`, Argo CD's certificates and routes on `k3d-mgmt`.
+  A broken render puts those Applications into a sync error, so check the render before merging.
+- `microservice/` has no live consumer: its only user, `infra-argocd/later/podinfo`, is parked (no root
+  watches `later/`). Once it moves to `apps/`, a merged `microservice/` change deploys too (it tracks `HEAD`).
+- Every change goes through a branch + PR. Never push to master.
+- Values are **not** here. They are pulled in through `$values`: the lab charts' from infra-argocd
+  (`base/<comp>/default.yaml`, `clusters/<cluster>/<comp>/values.yaml`), podinfo's from `home-platform-lab`
+  (`clusters/<env>/values.yaml`).
 - Don't `helm install/upgrade/uninstall` against the clusters, because Argo CD owns
   the releases. A hook asks first.
 
@@ -20,8 +26,10 @@ their upstream Helm repos and never copied in here.
   before you consider writing a chart for a single service.
 - `lab-issuers/`, `lab-gateway/`, `gateway-route/`: the home lab's own platform manifests, deployed by
   infra-argocd `platform/` Applications (values in infra-argocd `base/<comp>/default.yaml` +
-  `clusters/<cluster>/<comp>/values.yaml`). They add no Helm labels on purpose: the resources must keep
-  the shape Argo CD adopted. Every HTTPS listener stays scoped (one namespace, one route kind).
+  `clusters/<cluster>/<comp>/values.yaml`). They add no Helm labels on purpose: the resources keep the
+  shape Argo CD adopted in place when they moved here from plain manifests (same UIDs). Every listener
+  stays scoped: HTTPS to one namespace and one route kind, the shared `http` listener to HTTPRoutes from
+  the Gateway's own namespace.
 - Defaults in `values.yaml` must stay safe and render on their own (empty `resources`,
   probes off). Keep the commented examples next to each key.
 

@@ -45,10 +45,9 @@ grpcRoute:
     name: ""
     port: null
   # Extra Service for the gRPC backend with appProtocol http2, so the gateway speaks HTTP/2 upstream
-  # while the HTTPRoute's Service stays HTTP/1.1.
+  # while the HTTPRoute's Service stays HTTP/1.1. Its name is always grpcRoute.backend.name.
   service:
     enabled: false
-    name: ""        # empty = grpcRoute.backend.name
     selector: {}
     # app.kubernetes.io/name: my-app
     portName: grpc

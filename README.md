@@ -27,4 +27,4 @@ Our own platform manifests for the k3d home lab, deployed by the `platform/` App
   Used for Argo CD; reusable for any app host.
 
 These charts add no Helm labels (`helm.sh/chart`, …): the resources keep exactly the shape they had as plain
-manifests, so Argo CD adopted them in place.
+manifests, so Argo CD adopted them in place when they moved here (same UIDs, checked live).

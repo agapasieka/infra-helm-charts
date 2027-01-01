@@ -16,6 +16,10 @@ spec:
 {{- end }}
 {{- end }}
 {{- with .Values.backendTLS.policy }}
+{{- $cert := $.Values.backendTLS.certificate }}
+{{- if and $cert.enabled (not (has .hostname ($cert.dnsNames | default list))) }}
+{{- fail (printf "backendTLS.policy.hostname %q must be one of backendTLS.certificate.dnsNames, or the gateway's TLS check fails (503)" (.hostname | toString)) }}
+{{- end }}
 {{- $targets := .targetServices }}
 {{- if not $targets }}
 {{- $targets = list $.Values.httpRoute.backend.name }}
@@ -33,7 +37,10 @@ metadata:
   namespace: {{ include "gateway-route.namespace" $ }}
 spec:
   targetRefs:
-    {{- range required "backendTLS.policy.targetServices is empty and no route backend is set" $targets }}
+    {{- if not $targets }}
+    {{- fail "backendTLS.policy.targetServices is empty and no route backend is set" }}
+    {{- end }}
+    {{- range $targets }}
     - group: ""
       kind: Service
       name: {{ . }}
