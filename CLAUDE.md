@@ -16,7 +16,10 @@ rejects the `argocd:` key): then it is wrapped here as a chart with the upstream
   A broken render puts those Applications into a sync error, so check the render before merging.
 - `microservice/` is live: solar-system (`dev` and `staging` on `k3d-workloads`, ApplicationSet
   `infra-argocd/appsets/apps/solar-system.yaml`) tracks it at `HEAD`, so **a merged `microservice/` change
-  redeploys solar-system in both envs**. Its other user, `infra-argocd/later/podinfo`, is parked.
+  redeploys solar-system in both envs**.
+- CI (`.github/workflows/lint.yml`) renders only this repo's `ci/` values; consumers (infra-argocd, solar-system) are
+  not re-rendered on a chart PR until Task 10B pins chart tags — check consumers by hand
+  (`../infra-argocd/.github/scripts/render.sh platform|apps`).
 - Every change goes through a branch + PR. Never push to master.
 - Values are **not** here. They are pulled in through `$values`: the lab charts' from infra-argocd
   (`base/<comp>/default.yaml`, `clusters/<cluster>/<comp>/values.yaml`), each app's from its own repo
@@ -48,9 +51,9 @@ rejects the `argocd:` key): then it is wrapped here as a chart with the upstream
 - Bump `version` in `Chart.yaml` on every chart change (SemVer: patch for fixes, minor
   for new values, major for breaking renames). Bump `appVersion` only when the default app changes.
 - Don't rename or remove values keys without checking who uses them:
-  the apps' `deploy/` files (solar-system) and `infra-argocd/later/podinfo/`.
+  the apps' `deploy/` files (solar-system).
   For the lab charts: `infra-argocd/base/*/default.yaml` and `infra-argocd/clusters/*/*/values.yaml`.
-- `microservice/`: new keys default off, so podinfo's values render unchanged (diff the render against the
+- `microservice/`: new keys default off, so existing values files render unchanged (diff the render against the
   previous version). It renders only into the release namespace (the apps' AppProject allows nothing else): anything
   an app needs elsewhere, like its listener certificate, belongs to a platform chart.
 - Never put secrets in values or templates.
