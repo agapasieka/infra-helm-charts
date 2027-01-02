@@ -1,0 +1,18 @@
+# CI only (.github/workflows/lint.yml): HTTPS listeners of both kinds, one with its Certificate, the redirect port and
+# the extra :80 namespace, so the render covers every template branch. Not used by any deployment.
+http:
+  redirectRouteName: http-to-https
+  extraAllowedNamespace: acme-solver
+  redirectPort: 8080
+listeners:
+  - name: ci-app
+    hostname: ci-app.localhost
+    certificateName: ci-app-gateway-tls
+    allowedNamespace: ci-app
+    kind: HTTPRoute
+    certificate: true
+  - name: ci-app-grpc
+    hostname: grpc.ci-app.localhost
+    certificateName: ci-app-grpc-gateway-tls
+    allowedNamespace: ci-app
+    kind: GRPCRoute

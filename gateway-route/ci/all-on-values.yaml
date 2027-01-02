@@ -1,0 +1,43 @@
+# CI only (.github/workflows/lint.yml): the chart renders nothing by default, so switch every part on.
+# Shaped like infra-argocd base/argocd-gateway/default.yaml. Not used by any deployment.
+namespace: ci-app
+certificate:
+  enabled: true
+  name: ci-app-gateway-tls
+  dnsNames:
+    - ci-app.localhost
+    - grpc.ci-app.localhost
+httpRoute:
+  enabled: true
+  name: ci-app
+  sectionName: ci-app
+  hostname: ci-app.localhost
+  backend:
+    name: ci-app
+    port: 8443
+grpcRoute:
+  enabled: true
+  name: ci-app-grpc
+  sectionName: ci-app-grpc
+  hostname: grpc.ci-app.localhost
+  backend:
+    name: ci-app-grpc
+    port: 8443
+  service:
+    enabled: true
+    selector:
+      app.kubernetes.io/name: ci-app
+    portName: grpc
+    targetPort: 8080
+    appProtocol: http2
+backendTLS:
+  enabled: true
+  certificate:
+    enabled: true
+    name: ci-app-tls
+    dnsNames:
+      - ci-app.localhost
+  policy:
+    name: ci-app
+    hostname: ci-app.localhost
+    caConfigMap: lab-ca
