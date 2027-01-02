@@ -2,7 +2,7 @@
 
 One generic chart for stateless services, reused through values files. Renders a `Deployment` and a `Service`
 (`port` → `targetPort`, named `http`), plus the optional parts below. Every key added in 0.2.0 and 0.3.0 is off by
-default, so a 0.1.0 values file (podinfo, `infra-argocd/later/podinfo/`) renders byte-for-byte the same.
+default, so a 0.1.0 values file renders byte-for-byte the same.
 
 | Values | Default | Renders |
 |---|---|---|

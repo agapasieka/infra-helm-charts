@@ -1,0 +1,6 @@
+# CI only (.github/workflows/lint.yml): the CRDs on, as infra-argocd base/cert-manager/default.yaml has them.
+# Not used by any deployment.
+cert-manager:
+  crds:
+    enabled: true
+    keep: true

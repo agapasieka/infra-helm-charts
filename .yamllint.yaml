@@ -1,0 +1,12 @@
+# yamllint config for CI (.github/workflows/lint.yml) and local runs: `yamllint .`
+# Chart templates are Go templates, not YAML: helm lint/template checks them instead.
+extends: default
+ignore: |
+  **/templates/
+  .superpowers/
+rules:
+  document-start: disable  # values files and Chart.yaml don't start with ---
+  line-length:
+    max: 200  # long explanatory comments are the norm here
+  truthy:
+    check-keys: false  # GitHub Actions' `on:` key

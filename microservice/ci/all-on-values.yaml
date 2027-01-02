@@ -1,0 +1,56 @@
+# CI only (.github/workflows/lint.yml): every optional part switched on, so the render covers all templates.
+# Not used by any deployment.
+nameOverride: ci-app
+fullnameOverride: ci-app
+replicaCount: 2
+image:
+  repository: registry.example/ci-app
+  tag: v0.0.1
+service:
+  port: 80
+  targetPort: 8080
+env:
+  - name: LOG_LEVEL
+    value: debug
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+configMap:
+  data:
+    ENVIRONMENT: ci
+    REPLICAS: 2
+reloader:
+  enabled: true
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+tmpDir:
+  enabled: true
+  sizeLimit: 16Mi
+networkPolicy:
+  enabled: true
+  ingressNamespaces:
+    - gateway
+httpRoute:
+  enabled: true
+  hostname: ci-app.localhost
+  sectionName: ci-app

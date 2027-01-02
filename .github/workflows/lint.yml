@@ -1,0 +1,43 @@
+name: lint
+
+# Merging to master deploys (Argo CD tracks this repo), so this is the last check before a change goes live.
+# Hosted runner only: no cluster, no secrets. Tool versions and checksums: .github/scripts/install-tools.sh.
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  yamllint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/install-tools.sh yamllint
+      - run: yamllint --strict .
+
+  charts:
+    # helm lint + helm template (defaults and each ci/*.yaml) + kubeconform -strict, every chart.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/install-tools.sh helm kubeconform
+      - run: .github/scripts/lint-charts.sh
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/install-tools.sh actionlint shellcheck
+      # actionlint runs shellcheck on every run: block; the scripts get their own pass.
+      - run: actionlint
+      - run: shellcheck .github/scripts/*.sh

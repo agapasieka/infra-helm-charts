@@ -13,8 +13,6 @@ Generic chart for stateless microservices — one chart, reused across apps via 
 values files rather than a bespoke chart per service. Parameterized by image, replicas,
 service port, env vars, resources, and probes.
 
-First consumer: [podinfo](https://github.com/stefanprodan/podinfo), used as a placeholder
-test app to validate the GitOps pipeline end-to-end before real services exist (now parked).
 Live consumer: solar-system (`dev` + `staging` on the `workloads` cluster). 0.2.0 adds optional ConfigMap/envFrom,
 Reloader annotation, security contexts, a `/tmp` emptyDir and a default-deny NetworkPolicy; 0.3.0 adds `httpRoute`
 (the HTTPRoute; its listener certificate comes from `lab-gateway`), so an app needs one chart and one values file per env: see
